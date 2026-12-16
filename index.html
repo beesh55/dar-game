@@ -14,8 +14,8 @@
       --accent: #c59b27;
       --text: #1f2933;
       --muted: #616e7c;
-      --tile-hidden: #2e5a44;
-      --tile-revealed: #ffffff;
+      --word-hidden: #2e5a44;
+      --word-revealed: #ffffff;
       --border: #d9e2ec;
     }
 
@@ -165,51 +165,59 @@
       border-radius: 999px;
     }
 
-    .tiles-area {
+    .words-area {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       justify-content: center;
       align-items: center;
-      min-height: 110px;
-      padding: 12px;
+      min-height: 130px;
+      padding: 16px;
       background: #faf9f6;
       border-radius: 12px;
       margin-bottom: 16px;
+      line-height: 1.8;
     }
 
-    .word-group {
+    .word-tile {
+      padding: 8px 14px;
+      min-width: 54px;
+      min-height: 44px;
+      border-radius: 10px;
       display: inline-flex;
-      gap: 4px;
-      margin: 4px 6px;
-      flex-wrap: wrap;
-    }
-
-    .tile {
-      width: 40px;
-      height: 46px;
-      border-radius: 8px;
-      display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       font-weight: 800;
       cursor: pointer;
       user-select: none;
       transition: transform 0.15s, background 0.2s, color 0.2s;
-      border: 2px solid var(--tile-hidden);
-      background: var(--tile-hidden);
+      border: 2px solid var(--word-hidden);
+      background: var(--word-hidden);
       color: transparent;
+      position: relative;
     }
 
-    .tile:hover {
+    .word-tile::after {
+      content: attr(data-num);
+      position: absolute;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .word-tile:hover {
       transform: translateY(-2px);
     }
 
-    .tile.revealed {
-      background: var(--tile-revealed);
+    .word-tile.revealed {
+      background: var(--word-revealed);
       color: var(--primary);
       border-color: var(--accent);
+    }
+
+    .word-tile.revealed::after {
+      display: none;
     }
 
     .card-actions {
@@ -317,8 +325,8 @@
   <header class="board-header">
     <h1 id="displayTitle">دورة الذكر الميسر ١٤٤٨هـ - حلقة همّة</h1>
     <div class="motto" id="displayMotto">شعار الأسبوع: ﴿وَمِنهُم مَن يَقولُ رَبَّنا آتِنا فِي الدُّنيا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنا عَذابَ النّارِ﴾</div>
-    <div class="teacher-name" id="displayTeacher">معلمة الحلقة: أ/ إيمان الشميري</div>
-    <div class="hint-text">اضغطي على المربعات لكشف الحروف، أو اضغطي على اسم المجموعة لتعديلها — التقدّم لا يُحفظ بعد إعادة تحميل الصفحة</div>
+    <div class="teacher-name" id="displayTeacher">معلمة الحلقة أ/ إيمان الشميري</div>
+    <div class="hint-text">اضغطي على اسم المجموعة أو العبارة لتعديلها — التقدّم لا يُحفظ بعد إعادة تحميل الصفحة</div>
   </header>
 
   <div class="groups-grid" id="groupsContainer"></div>
@@ -354,7 +362,7 @@
     </div>
 
     <div class="modal-footer">
-      <button class="btn btn-outline btn-sm" onclick="resetAllTiles()">إخفاء جميع الحروف</button>
+      <button class="btn btn-outline btn-sm" onclick="resetAllWords()">إخفاء جميع الكلمات</button>
       <button class="btn" onclick="saveSettings()">تم</button>
     </div>
   </div>
@@ -364,17 +372,25 @@
   let boardData = {
     title: "دورة الذكر الميسر ١٤٤٨هـ - حلقة همّة",
     motto: "شعار الأسبوع: ﴿وَمِنهُم مَن يَقولُ رَبَّنا آتِنا فِي الدُّنيا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنا عَذابَ النّارِ﴾",
-    teacher: "معلمة الحلقة: أ/ إيمان الشميري",
+    teacher: "معلمة الحلقة أ/ إيمان الشميري",
     groups: [
-      { name: "المجموعة الأولى", phrase: "خيركم من تعلم القرآن وعلمه", revealed: [] },
-      { name: "المجموعة الثانية", phrase: "ورتل القرآن ترتيلا", revealed: [] },
-      { name: "المجموعة الثالثة", phrase: "أهل القرآن هم أهل الله وخاصته", revealed: [] }
+      {
+        name: "المجموعة ينابيع النور",
+        phrase: "رحلتنا مع القرآن لا تنتهي عند حفظ آياته، بل تمتد إلى إتقان تلاوته والعمل به",
+        revealed: []
+      },
+      {
+        name: "سراج الهدى",
+        phrase: "إذا كان لكل حرف في كتاب الله حقٌّ نؤديه، فكيف يحق القرآن في قلوبنا وسلوكنا؟",
+        revealed: []
+      },
+      {
+        name: "نور الهدى",
+        phrase: "أهل القرآن هم أهل الله وخاصته",
+        revealed: []
+      }
     ]
   };
-
-  function stripTashkeel(text) {
-    return text.replace(/[\u064B-\u065F\u0670]/g, "");
-  }
 
   function renderBoard() {
     document.getElementById("displayTitle").textContent = boardData.title;
@@ -385,12 +401,11 @@
     container.innerHTML = "";
 
     boardData.groups.forEach((group, gIndex) => {
-      const cleanPhrase = stripTashkeel(group.phrase.trim());
-      const lettersOnly = cleanPhrase.replace(/\s+/g, "");
-      const totalLetters = lettersOnly.length;
+      const words = group.phrase.trim().split(/\s+/).filter(Boolean);
+      const totalWords = words.length;
 
-      if (group.revealed.length !== totalLetters) {
-        group.revealed = new Array(totalLetters).fill(false);
+      if (group.revealed.length !== totalWords) {
+        group.revealed = new Array(totalWords).fill(false);
       }
 
       const revealedCount = group.revealed.filter(Boolean).length;
@@ -402,59 +417,45 @@
       header.className = "group-header";
       header.innerHTML = `
         <span class="group-title" onclick="quickEditGroup(${gIndex})" title="اضغطي للتعديل">${group.name}</span>
-        <span class="progress-pill">${revealedCount} / ${totalLetters}</span>
+        <span class="progress-pill">${revealedCount} / ${totalWords}</span>
       `;
 
-      const tilesArea = document.createElement("div");
-      tilesArea.className = "tiles-area";
+      const wordsArea = document.createElement("div");
+      wordsArea.className = "words-area";
 
-      const words = cleanPhrase.split(/\s+/);
-      let letterCounter = 0;
-
-      words.forEach(word => {
-        if (!word) return;
-        const wordDiv = document.createElement("div");
-        wordDiv.className = "word-group";
-
-        for (let char of word) {
-          const currentIndex = letterCounter;
-          const tile = document.createElement("div");
-          tile.className = "tile" + (group.revealed[currentIndex] ? " revealed" : "");
-          tile.textContent = char;
-          tile.onclick = () => toggleTile(gIndex, currentIndex);
-          wordDiv.appendChild(tile);
-          letterCounter++;
-        }
-        tilesArea.appendChild(wordDiv);
+      words.forEach((word, wIndex) => {
+        const tile = document.createElement("div");
+        tile.className = "word-tile" + (group.revealed[wIndex] ? " revealed" : "");
+        tile.textContent = word;
+        tile.setAttribute("data-num", wIndex + 1);
+        tile.onclick = () => toggleWord(gIndex, wIndex);
+        wordsArea.appendChild(tile);
       });
 
       const actions = document.createElement("div");
       actions.className = "card-actions";
       actions.innerHTML = `
-        <button class="btn btn-sm" onclick="revealNext(${gIndex})">كشف حرف</button>
+        <button class="btn btn-sm" onclick="revealNextWord(${gIndex})">كشف كلمة</button>
         <button class="btn btn-outline btn-sm" onclick="revealAll(${gIndex})">كشف العبارة</button>
         <button class="btn btn-outline btn-sm" onclick="hideAll(${gIndex})">إخفاء</button>
       `;
 
       card.appendChild(header);
-      card.appendChild(tilesArea);
+      card.appendChild(wordsArea);
       card.appendChild(actions);
       container.appendChild(card);
     });
   }
 
-  function toggleTile(gIndex, lIndex) {
-    boardData.groups[gIndex].revealed[lIndex] = !boardData.groups[gIndex].revealed[lIndex];
+  function toggleWord(gIndex, wIndex) {
+    boardData.groups[gIndex].revealed[wIndex] = !boardData.groups[gIndex].revealed[wIndex];
     renderBoard();
   }
 
-  function revealNext(gIndex) {
-    const unrevealed = boardData.groups[gIndex].revealed
-      .map((val, idx) => (!val ? idx : -1))
-      .filter(idx => idx !== -1);
-    if (unrevealed.length > 0) {
-      const randomIdx = unrevealed[Math.floor(Math.random() * unrevealed.length)];
-      boardData.groups[gIndex].revealed[randomIdx] = true;
+  function revealNextWord(gIndex) {
+    const firstHidden = boardData.groups[gIndex].revealed.indexOf(false);
+    if (firstHidden !== -1) {
+      boardData.groups[gIndex].revealed[firstHidden] = true;
       renderBoard();
     }
   }
@@ -469,7 +470,7 @@
     renderBoard();
   }
 
-  function resetAllTiles() {
+  function resetAllWords() {
     boardData.groups.forEach(g => g.revealed.fill(false));
     renderBoard();
     closeSettings();
