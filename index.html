@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مسابقة كشف العبارة</title>
+  <title>مسابقة كشف الصورة</title>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -14,8 +14,7 @@
       --accent: #c59b27;
       --text: #1f2933;
       --muted: #616e7c;
-      --word-hidden: #2e5a44;
-      --word-revealed: #ffffff;
+      --cover: #2e5a44;
       --border: #d9e2ec;
     }
 
@@ -66,7 +65,7 @@
     }
 
     .btn:hover {
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .btn-outline {
@@ -140,13 +139,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
+      gap: 8px;
     }
 
     .group-title {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: var(--primary);
       cursor: pointer;
@@ -163,61 +163,74 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
-    .words-area {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-      align-items: center;
-      min-height: 130px;
-      padding: 16px;
-      background: #faf9f6;
+    .puzzle-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
       border-radius: 12px;
+      overflow: hidden;
+      background: #faf9f6;
+      border: 1px solid var(--border);
       margin-bottom: 16px;
-      line-height: 1.8;
     }
 
-    .word-tile {
-      padding: 8px 14px;
-      min-width: 54px;
-      min-height: 44px;
-      border-radius: 10px;
-      display: inline-flex;
+    .puzzle-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #ffffff;
+    }
+
+    .tiles-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      gap: 3px;
+      padding: 3px;
+    }
+
+    .puzzle-tile {
+      background: var(--cover);
+      color: #ffffff;
+      border-radius: 8px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 800;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.15s, background 0.2s, color 0.2s;
-      border: 2px solid var(--word-hidden);
-      background: var(--word-hidden);
-      color: transparent;
-      position: relative;
+      transition: opacity 0.25s ease, transform 0.15s ease;
+      border: 1px solid rgba(255,255,255,0.25);
     }
 
-    .word-tile::after {
-      content: attr(data-num);
-      position: absolute;
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .word-tile:hover {
-      transform: translateY(-2px);
-    }
-
-    .word-tile.revealed {
-      background: var(--word-revealed);
-      color: var(--primary);
+    .puzzle-tile:hover {
+      transform: scale(0.98);
       border-color: var(--accent);
     }
 
-    .word-tile.revealed::after {
-      display: none;
+    .puzzle-tile.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .img-error {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: #faf9f6;
+      z-index: 1;
     }
 
     .card-actions {
@@ -247,7 +260,7 @@
       background: #fff;
       border-radius: 16px;
       width: 100%;
-      max-width: 600px;
+      max-width: 620px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 24px;
@@ -288,12 +301,13 @@
       font-size: 0.9rem;
     }
 
-    .form-group input, .form-group textarea {
+    .form-group input, .form-group select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.95rem;
+      background: #fff;
     }
 
     .group-setting-item {
@@ -302,6 +316,13 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       margin-bottom: 10px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 8px;
+      margin-top: 6px;
     }
 
     .modal-footer {
@@ -318,7 +339,7 @@
 
 <div class="container">
   <div class="top-bar">
-    <span class="badge">مسابقة كشف العبارة</span>
+    <span class="badge">مسابقة كشف الصورة</span>
     <button class="btn" onclick="openSettings()">⚙️ الإعدادات</button>
   </div>
 
@@ -326,7 +347,7 @@
     <h1 id="displayTitle">دورة الذكر الميسر ١٤٤٨هـ - حلقة همّة</h1>
     <div class="motto" id="displayMotto">شعار الأسبوع: ﴿وَمِنهُم مَن يَقولُ رَبَّنا آتِنا فِي الدُّنيا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنا عَذابَ النّارِ﴾</div>
     <div class="teacher-name" id="displayTeacher">معلمة الحلقة أ/ إيمان الشميري</div>
-    <div class="hint-text">اضغطي على اسم المجموعة أو العبارة لتعديلها — التقدّم لا يُحفظ بعد إعادة تحميل الصفحة</div>
+    <div class="hint-text">اضغطي على رقم الجزء لكشفه أو على اسم المجموعة لتعديلها — التقدّم لا يُحفظ بعد إعادة تحميل الصفحة</div>
   </header>
 
   <div class="groups-grid" id="groupsContainer"></div>
@@ -356,14 +377,14 @@
     </div>
 
     <div class="form-group">
-      <label>المجموعات والعبارات</label>
+      <label>المجموعات والصور (اسم الملف داخل المستودع مثل img1.jpg)</label>
       <div id="groupsSettingsList"></div>
-      <button class="btn btn-outline btn-sm" onclick="addGroupSetting()">+ إضافة مجموعة</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="addGroupSetting()">+ إضافة مجموعة</button>
     </div>
 
     <div class="modal-footer">
-      <button class="btn btn-outline btn-sm" onclick="resetAllWords()">إخفاء جميع الكلمات</button>
-      <button class="btn" onclick="saveSettings()">تم</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="resetAllPieces()">إخفاء جميع الأجزاء</button>
+      <button type="button" class="btn" onclick="saveSettings()">تم</button>
     </div>
   </div>
 </div>
@@ -374,23 +395,18 @@
     motto: "شعار الأسبوع: ﴿وَمِنهُم مَن يَقولُ رَبَّنا آتِنا فِي الدُّنيا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنا عَذابَ النّارِ﴾",
     teacher: "معلمة الحلقة أ/ إيمان الشميري",
     groups: [
-      {
-        name: "المجموعة ينابيع النور",
-        phrase: "رحلتنا مع القرآن لا تنتهي عند حفظ آياته، بل تمتد إلى إتقان تلاوته والعمل به",
-        revealed: []
-      },
-      {
-        name: "سراج الهدى",
-        phrase: "إذا كان لكل حرف في كتاب الله حقٌّ نؤديه، فكيف يحق القرآن في قلوبنا وسلوكنا؟",
-        revealed: []
-      },
-      {
-        name: "نور الهدى",
-        phrase: "أهل القرآن هم أهل الله وخاصته",
-        revealed: []
-      }
+      { name: "المجموعة ينابيع النور", image: "img1.jpg", pieces: 6, revealed: [] },
+      { name: "سراج الهدى", image: "img2.jpg", pieces: 6, revealed: [] },
+      { name: "نور الهدى", image: "img3.jpg", pieces: 6, revealed: [] }
     ]
   };
+
+  function getGridColumns(totalPieces) {
+    if (totalPieces <= 4) return 2;
+    if (totalPieces <= 6) return 3;
+    if (totalPieces <= 9) return 3;
+    return 4;
+  }
 
   function renderBoard() {
     document.getElementById("displayTitle").textContent = boardData.title;
@@ -401,14 +417,15 @@
     container.innerHTML = "";
 
     boardData.groups.forEach((group, gIndex) => {
-      const words = group.phrase.trim().split(/\s+/).filter(Boolean);
-      const totalWords = words.length;
+      const totalPieces = Math.max(2, Math.min(12, Number(group.pieces) || 6));
 
-      if (group.revealed.length !== totalWords) {
-        group.revealed = new Array(totalWords).fill(false);
+      if (group.revealed.length !== totalPieces) {
+        group.revealed = new Array(totalPieces).fill(false);
       }
 
       const revealedCount = group.revealed.filter(Boolean).length;
+      const cols = getGridColumns(totalPieces);
+      const rows = Math.ceil(totalPieces / cols);
 
       const card = document.createElement("div");
       card.className = "group-card";
@@ -417,42 +434,66 @@
       header.className = "group-header";
       header.innerHTML = `
         <span class="group-title" onclick="quickEditGroup(${gIndex})" title="اضغطي للتعديل">${group.name}</span>
-        <span class="progress-pill">${revealedCount} / ${totalWords}</span>
+        <span class="progress-pill">${revealedCount} / ${totalPieces}</span>
       `;
 
-      const wordsArea = document.createElement("div");
-      wordsArea.className = "words-area";
+      const puzzleBox = document.createElement("div");
+      puzzleBox.className = "puzzle-box";
 
-      words.forEach((word, wIndex) => {
+      const img = document.createElement("img");
+      img.src = group.image;
+      img.alt = group.name;
+
+      const errorBox = document.createElement("div");
+      errorBox.className = "img-error";
+      errorBox.style.display = "none";
+      errorBox.innerHTML = `تأكدي من رفع الصورة <strong>${group.image}</strong> داخل المستودع بنفس الاسم والامتداد`;
+
+      img.onerror = () => {
+        errorBox.style.display = "flex";
+      };
+      img.onload = () => {
+        errorBox.style.display = "none";
+      };
+
+      const tilesGrid = document.createElement("div");
+      tilesGrid.className = "tiles-grid";
+      tilesGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      tilesGrid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+      for (let pIndex = 0; pIndex < totalPieces; pIndex++) {
         const tile = document.createElement("div");
-        tile.className = "word-tile" + (group.revealed[wIndex] ? " revealed" : "");
-        tile.textContent = word;
-        tile.setAttribute("data-num", wIndex + 1);
-        tile.onclick = () => toggleWord(gIndex, wIndex);
-        wordsArea.appendChild(tile);
-      });
+        tile.className = "puzzle-tile" + (group.revealed[pIndex] ? " revealed" : "");
+        tile.textContent = pIndex + 1;
+        tile.onclick = () => togglePiece(gIndex, pIndex);
+        tilesGrid.appendChild(tile);
+      }
+
+      puzzleBox.appendChild(img);
+      puzzleBox.appendChild(errorBox);
+      puzzleBox.appendChild(tilesGrid);
 
       const actions = document.createElement("div");
       actions.className = "card-actions";
       actions.innerHTML = `
-        <button class="btn btn-sm" onclick="revealNextWord(${gIndex})">كشف كلمة</button>
-        <button class="btn btn-outline btn-sm" onclick="revealAll(${gIndex})">كشف العبارة</button>
-        <button class="btn btn-outline btn-sm" onclick="hideAll(${gIndex})">إخفاء</button>
+        <button class="btn btn-sm" onclick="revealNextPiece(${gIndex})">كشف جزء</button>
+        <button class="btn btn-outline btn-sm" onclick="revealAllPieces(${gIndex})">كشف الصورة كاملة</button>
+        <button class="btn btn-outline btn-sm" onclick="hideAllPieces(${gIndex})">إخفاء</button>
       `;
 
       card.appendChild(header);
-      card.appendChild(wordsArea);
+      card.appendChild(puzzleBox);
       card.appendChild(actions);
       container.appendChild(card);
     });
   }
 
-  function toggleWord(gIndex, wIndex) {
-    boardData.groups[gIndex].revealed[wIndex] = !boardData.groups[gIndex].revealed[wIndex];
+  function togglePiece(gIndex, pIndex) {
+    boardData.groups[gIndex].revealed[pIndex] = !boardData.groups[gIndex].revealed[pIndex];
     renderBoard();
   }
 
-  function revealNextWord(gIndex) {
+  function revealNextPiece(gIndex) {
     const firstHidden = boardData.groups[gIndex].revealed.indexOf(false);
     if (firstHidden !== -1) {
       boardData.groups[gIndex].revealed[firstHidden] = true;
@@ -460,17 +501,17 @@
     }
   }
 
-  function revealAll(gIndex) {
+  function revealAllPieces(gIndex) {
     boardData.groups[gIndex].revealed.fill(true);
     renderBoard();
   }
 
-  function hideAll(gIndex) {
+  function hideAllPieces(gIndex) {
     boardData.groups[gIndex].revealed.fill(false);
     renderBoard();
   }
 
-  function resetAllWords() {
+  function resetAllPieces() {
     boardData.groups.forEach(g => g.revealed.fill(false));
     renderBoard();
     closeSettings();
@@ -481,10 +522,9 @@
     if (newName !== null && newName.trim() !== "") {
       boardData.groups[gIndex].name = newName.trim();
     }
-    const newPhrase = prompt("العبارة المخفية:", boardData.groups[gIndex].phrase);
-    if (newPhrase !== null && newPhrase.trim() !== "") {
-      boardData.groups[gIndex].phrase = newPhrase.trim();
-      boardData.groups[gIndex].revealed = [];
+    const newImage = prompt("اسم الصورة (مثال: img1.jpg):", boardData.groups[gIndex].image);
+    if (newImage !== null && newImage.trim() !== "") {
+      boardData.groups[gIndex].image = newImage.trim();
     }
     renderBoard();
   }
@@ -512,15 +552,28 @@
           <strong>مجموعة ${idx + 1}</strong>
           <button type="button" class="btn btn-outline btn-sm" onclick="removeGroupSetting(${idx})">حذف</button>
         </div>
-        <input type="text" class="set-g-name" value="${g.name}" placeholder="اسم المجموعة" style="margin-bottom:6px;" />
-        <input type="text" class="set-g-phrase" value="${g.phrase}" placeholder="العبارة المطلوب كشفها" />
+        <input type="text" class="set-g-name" value="${g.name}" placeholder="اسم المجموعة" />
+        <div class="row-2">
+          <input type="text" class="set-g-img" value="${g.image}" placeholder="اسم الصورة مثل img1.jpg" />
+          <select class="set-g-pieces">
+            <option value="4" ${g.pieces == 4 ? "selected" : ""}>4 أجزاء</option>
+            <option value="6" ${g.pieces == 6 ? "selected" : ""}>6 أجزاء</option>
+            <option value="8" ${g.pieces == 8 ? "selected" : ""}>8 أجزاء</option>
+            <option value="9" ${g.pieces == 9 ? "selected" : ""}>9 أجزاء</option>
+          </select>
+        </div>
       `;
       list.appendChild(item);
     });
   }
 
   function addGroupSetting() {
-    boardData.groups.push({ name: `المجموعة ${boardData.groups.length + 1}`, phrase: "سبحان الله وبحمده", revealed: [] });
+    boardData.groups.push({
+      name: `المجموعة ${boardData.groups.length + 1}`,
+      image: "img1.jpg",
+      pieces: 6,
+      revealed: []
+    });
     renderSettingsGroups();
   }
 
@@ -537,16 +590,18 @@
     boardData.teacher = document.getElementById("inputTeacher").value;
 
     const names = document.querySelectorAll(".set-g-name");
-    const phrases = document.querySelectorAll(".set-g-phrase");
+    const imgs = document.querySelectorAll(".set-g-img");
+    const piecesList = document.querySelectorAll(".set-g-pieces");
 
     const updatedGroups = [];
     names.forEach((nInput, i) => {
-      const oldPhrase = boardData.groups[i] ? boardData.groups[i].phrase : "";
-      const newPhrase = phrases[i].value;
+      const newPieces = Number(piecesList[i].value) || 6;
+      const oldPieces = boardData.groups[i] ? boardData.groups[i].pieces : 6;
       updatedGroups.push({
         name: nInput.value || `المجموعة ${i + 1}`,
-        phrase: newPhrase || "الحمد لله",
-        revealed: oldPhrase === newPhrase && boardData.groups[i] ? boardData.groups[i].revealed : []
+        image: imgs[i].value.trim() || "img1.jpg",
+        pieces: newPieces,
+        revealed: oldPieces === newPieces && boardData.groups[i] ? boardData.groups[i].revealed : []
       });
     });
 
